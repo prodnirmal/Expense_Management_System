@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Student Expense Management System</title>
+    
+    <!-- Font Imports -->
+    <link rel="preconnect" href="https://fontshare.com">
+    <link href="https://fontshare.com/v2/css?f[]=general-sans@600,700|instrument-serif@400,500&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Design System -->
+    <link rel="stylesheet" href="assets/css/design-system.css">
+    
+    <style>
+        /* Settings page specific styles */
+        
+        .settings-layout {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            background: var(--canvas);
+            border-right: 1px solid var(--border);
+            padding: var(--space-2xl);
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        
+        .sidebar-header {
+            margin-bottom: var(--space-2xl);
+        }
+        
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-lg);
+        }
+        
+        .sidebar-logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--text-primary);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--canvas);
+            font-weight: 700;
+            font-size: 18px;
+        }
+        
+        .sidebar-logo-text {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-md);
+            background: var(--bg-subtle);
+            border-radius: var(--radius-md);
+        }
+        
+        .sidebar-user-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-full);
+            background: linear-gradient(135deg, var(--accent), #16A34A);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--canvas);
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .sidebar-user-info h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        
+        .sidebar-user-info p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        
+        .sidebar-nav {
+            margin-top: var(--space-2xl);
+        }
+        
+        .nav-section {
+            margin-bottom: var(--space-xl);
+        }
+        
+        .nav-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: var(--space-sm);
+            padding: 0 var(--space-md);
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-sm) var(--space-md);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            transition: all var(--transition);
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .nav-item:hover {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+        }
+        
+        .nav-item.active {
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+        
+        .nav-item .icon {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .main-content {
+            padding: var(--space-2xl);
+        }
+        
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-2xl);
+            padding-bottom: var(--space-xl);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .top-bar-left h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        
+        .top-bar-left p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+        
+        .user-dropdown {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: background var(--transition);
+        }
+        
+        .user-dropdown:hover {
+            background: var(--bg-subtle);
+        }
+        
+        .user-dropdown-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-full);
+            background: linear-gradient(135deg, var(--accent), #16A34A);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--canvas);
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .user-dropdown-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .user-dropdown .icon {
+            width: 16px;
+            height: 16px;
+            color: var(--text-muted);
+        }
+        
+        /* Settings Hero */
+        .settings-hero {
+            position: relative;
+            background: var(--canvas);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-3xl);
+            margin-bottom: var(--space-2xl);
+            overflow: hidden;
+        }
+        
+        .settings-hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 500px;
+            height: 500px;
+            background: var(--gradient-hero);
+            filter: blur(80px);
+            opacity: 0.8;
+        }
+        
+        .settings-content {
+            position: relative;
+            z-index: 10;
+        }
+        
+        .settings-eyebrow {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(var(--text-primary), 0.5);
+            margin-bottom: var(--space-sm);
+        }
+        
+        .settings-title {
+            font-size: 36px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: var(--space-lg);
+        }
+        
+        .settings-description {
+            font-size: 16px;
+            color: var(--text-secondary);
+            line-height: var(--leading-normal);
+            max-width: 600px;
+        }
+        
+        /* Settings Navigation (pill nav - peec.ai style) */
+        .settings-nav {
+            display: flex;
+            gap: var(--space-sm);
+            margin-top: var(--space-xl);
+            flex-wrap: wrap;
+        }
+        
+        .settings-nav-item {
+            padding: var(--space-sm) var(--space-lg);
+            border-radius: var(--radius-full);
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition);
+            border: 1px solid transparent;
+        }
+        
+        .settings-nav-item:hover {
+            background: var(--bg-subtle);
+            border-color: var(--border);
+        }
+        
+        .settings-nav-item.active {
+            background: var(--accent);
+            color: var(--canvas);
+            border-color: var(--accent);
+        }
+        
+        /* Settings Content Area */
+        .settings-content-area {
+            margin-top: var(--space-2xl);
+        }
+        
+        .settings-section {
+            background: var(--canvas);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--space-xl);
+        }
+        
+        .settings-section-header {
+            padding: var(--space-xl);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .settings-section-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .settings-section-body {
+            padding: var(--space-xl);
+        }
+        
+        /* Profile Form */
+        .profile-form {
+            display: grid;
+            gap: var(--space-xl);
+            max-width: 600px;
+        }
+        
+        .profile-avatar {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-md);
+        }
+        
+        .avatar-upload {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            border-radius: var(--radius-full);
+            background: linear-gradient(135deg, var(--accent), #16A34A);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--canvas);
+            font-size: 48px;
+            font-weight: 600;
+            cursor: pointer;
+            overflow: hidden;
+            border: 4px solid var(--canvas);
+            box-shadow: var(--shadow-subtle);
+        }
+        
+        .avatar-upload:hover::after {
+            content: 'Change';
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--canvas);
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .avatar-upload input {
+            display: none;
+        }
+        
+        .profile-name {
+            text-align: center;
+        }
+        
+        .profile-name h4 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .profile-name p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        
+        .form-grid {
+            display: grid;
+            gap: var(--space-lg);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-lg);
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+        
+        .form-label {
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+        
+        .form-input-wrapper {
+            position: relative;
+        }
+        
+        .form-input-wrapper input,
+        .form-input-wrapper select {
+            width: 100%;
+            padding: var(--space-md);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            background: var(--canvas);
+            transition: all var(--transition);
+        }
+        
+        .form-input-wrapper input:focus,
+        .form-input-wrapper select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-light);
+        }
+        
+        .form-input-wrapper input::placeholder {
+            color: var(--text-muted);
+        }
+        
+        .form-input-wrapper .icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            color: var(--text-muted);
+        }
+        
+        .form-input-wrapper select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2314171A' stroke-width='1.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: var(--space-2xl);
+        }
+        
+        .form-hint {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: var(--space-md);
+            margin-top: var(--space-lg);
+        }
+        
+        .form-actions .btn {
+            flex: 1;
+        }
+        
+        /* Preferences */
+        .preferences-grid {
+            display: grid;
+            gap: var(--space-lg);
+        }
+        
+        .preference-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-md) 0;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .preference-item:last-child {
+            border-bottom: none;
+        }
+        
+        .preference-info h4 {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        
+        .preference-info p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        
+        .preference-control {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+        
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            width: 48px;
+            height: 24px;
+            background: var(--border);
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            transition: background var(--transition);
+        }
+        
+        .toggle-switch::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: var(--canvas);
+            border-radius: 50%;
+            transition: transform var(--transition);
+        }
+        
+        .toggle-switch.active {
+            background: var(--accent);
+        }
+        
+        .toggle-switch.active::before {
+            transform: translateX(24px);
+        }
+        
+        /* Currency Selector */
+        .currency-selector {
+            display: flex;
+            gap: var(--space-sm);
+        }
+        
+        .currency-btn {
+            padding: var(--space-sm) var(--space-md);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+        
+        .currency-btn:hover {
+            background: var(--bg-subtle);
+        }
+        
+        .currency-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--canvas);
+        }
+        
+        /* Notifications */
+        .notification-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+        
+        .notification-item {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-md);
+            padding: var(--space-md);
+            background: var(--bg-subtle);
+            border-radius: var(--radius-md);
+        }
+        
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-full);
+            background: var(--canvas);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .notification-icon .icon {
+            width: 20px;
+            height: 20px;
+            color: var(--text-secondary);
+        }
+        
+        .notification-content {
+            flex: 1;
+        }
+        
+        .notification-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+        
+        .notification-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .notification-time {
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 0.02em;
+        }
+        
+        .notification-message {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: var(--leading-normal);
+        }
+        
+        .notification-unread {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+        }
+        
+        /* Security */
+        .security-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+        
+        .security-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-md) 0;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .security-item:last-child {
+            border-bottom: none;
+        }
+        
+        .security-info {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+        
+        .security-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            background: var(--bg-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .security-icon .icon {
+            width: 20px;
+            height: 20px;
+            color: var(--text-secondary);
+        }
+        
+        .security-details h4 {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        
+        .security-details p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        
+        .security-status {
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: var(--radius-full);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+        }
+        
+        .security-status.completed {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--accent);
+        }
+        
+        .security-status.pending {
+            background: rgba(245, 158, 11, 0.1);
+            color: #F59E0B;
+        }
+        
+        .security-status.inactive {
+            background: rgba(239, 68, 68, 0.1);
+            color: #EF4444;
+        }
+        
+        /* Danger Zone */
+        .danger-zone {
+            background: #FEF2F2;
+            border: 1px solid #FECACA;
+            border-radius: var(--radius-lg);
+        }
+        
+        .danger-zone-header {
+            padding: var(--space-xl);
+            border-bottom: 1px solid #FECACA;
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+        
+        .danger-zone-header .icon {
+            width: 20px;
+            height: 20px;
+            color: #EF4444;
+        }
+        
+        .danger-zone-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #B91C1C;
+        }
+        
+        .danger-zone-body {
+            padding: var(--space-xl);
+        }
+        
+        .danger-item {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-md);
+            padding: var(--space-md) 0;
+            border-bottom: 1px solid #FECACA;
+        }
+        
+        .danger-item:last-child {
+            border-bottom: none;
+        }
+        
+        .danger-info h4 {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        
+        .danger-info p {
+            font-size: 13px;
+            color: #7F1D1D;
+        }
+        
+        .danger-action {
+            margin-left: auto;
+        }
+        
+        .danger-action .btn {
+            background: #EF4444;
+            color: var(--canvas);
+        }
+        
+        .danger-action .btn:hover {
+            background: #DC2626;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .settings-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                display: none;
+            }
+            
+            .top-bar {
+                padding-bottom: 0;
+                border-bottom: none;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .settings-hero {
+                padding: var(--space-2xl);
+            }
+            
+            .settings-title {
+                font-size: 28px;
+            }
+            
+            .settings-nav {
+                overflow-x: auto;
+                flex-wrap: nowrap;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="settings-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <div class="sidebar-logo-icon">₹</div>
+                    <span class="sidebar-logo-text">ExpenseTrack</span>
+                </div>
+                
+                <div class="sidebar-user">
+                    <div class="sidebar-user-avatar">JD</div>
+                    <div class="sidebar-user-info">
+                        <h4>John Doe</h4>
+                        <p>john@student.edu</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a href="dashboard.html" class="nav-item">
+                        <i class="icon" data-lucide="home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="analytics.html" class="nav-item">
+                        <i class="icon" data-lucide="bar-chart-3"></i>
+                        <span>Analytics</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Transactions</div>
+                    <a href="add-expense.html" class="nav-item">
+                        <i class="icon" data-lucide="plus-circle"></i>
+                        <span>Add Transaction</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i class="icon" data-lucide="list"></i>
+                        <span>All Transactions</span>
+                        <span class="badge">24</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Management</div>
+                    <a href="#" class="nav-item">
+                        <i class="icon" data-lucide="piggy-bank"></i>
+                        <span>Budgets</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i class="icon" data-lucide="target"></i>
+                        <span>Savings Goals</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i class="icon" data-lucide="tag"></i>
+                        <span>Categories</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Settings</div>
+                    <a href="settings.html" class="nav-item active">
+                        <i class="icon" data-lucide="settings"></i>
+                        <span>Settings</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i class="icon" data-lucide="help-circle"></i>
+                        <span>Help & Support</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i class="icon" data-lucide="log-out"></i>
+                        <span>Log Out</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <div class="top-bar-left">
+                    <h1>Settings</h1>
+                    <p>Configure your preferences and account</p>
+                </div>
+                <div class="top-bar-right">
+                    <div class="user-dropdown">
+                        <div class="user-dropdown-avatar">JD</div>
+                        <span class="user-dropdown-name">John Doe</span>
+                        <i class="icon" data-lucide="chevron-down"></i>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Settings Hero -->
+            <section class="settings-hero">
+                <div class="settings-content">
+                    <span class="settings-eyebrow">ACCOUNT SETTINGS</span>
+                    <h1 class="settings-title">
+                        Customize your 
+                        <span class="serif-italic">experience</span>
+                    </h1>
+                    <p class="settings-description">
+                        Manage your profile, preferences, and security settings. 
+                        Tailor the app to work the way you want it to.
+                    </p>
+                    
+                    <!-- Settings Navigation (pill nav) -->
+                    <div class="settings-nav">
+                        <button class="settings-nav-item active">Profile</button>
+                        <button class="settings-nav-item">Preferences</button>
+                        <button class="settings-nav-item">Notifications</button>
+                        <button class="settings-nav-item">Security</button>
+                        <button class="settings-nav-item">Danger Zone</button>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Settings Content Area -->
+            <div class="settings-content-area">
+                <!-- Profile Section -->
+                <div class="settings-section" id="profile-section">
+                    <div class="settings-section-header">
+                        <h3>Profile Information</h3>
+                        <button class="btn-secondary btn-sm">
+                            <i class="icon icon-sm" data-lucide="edit"></i>
+                            Edit
+                        </button>
+                    </div>
+                    <div class="settings-section-body">
+                        <form class="profile-form">
+                            <div class="profile-avatar">
+                                <label class="avatar-upload">
+                                    JD
+                                    <input type="file" accept="image/*">
+                                </label>
+                                <div class="profile-name">
+                                    <h4>John Doe</h4>
+                                    <p>john@student.edu</p>
+                                </div>
+                            </div>
+                            
+                            <div class="form-grid">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label">First Name</label>
+                                        <div class="form-input-wrapper">
+                                            <input type="text" value="John" placeholder="Enter your first name">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Last Name</label>
+                                        <div class="form-input-wrapper">
+                                            <input type="text" value="Doe" placeholder="Enter your last name">
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Email Address</label>
+                                    <div class="form-input-wrapper">
+                                        <input type="email" value="john@student.edu" placeholder="Enter your email">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Phone Number</label>
+                                    <div class="form-input-wrapper">
+                                        <input type="tel" placeholder="Enter your phone number">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Bio (Optional)</label>
+                                    <div class="form-input-wrapper">
+                                        <textarea rows="3" placeholder="Tell us a bit about yourself..."></textarea>
+                                    </div>
+                                    <p class="form-hint">Max 160 characters</p>
+                                </div>
+                                
+                                <div class="form-actions">
+                                    <button type="submit" class="btn-accent">
+                                        <i class="icon" data-lucide="check"></i>
+                                        Save Changes
+                                    </button>
+                                    <button type="button" class="btn-secondary">
+                                        <i class="icon" data-lucide="x"></i>
+                                        Cancel
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Preferences Section -->
+                <div class="settings-section" id="preferences-section" style="display: none;">
+                    <div class="settings-section-header">
+                        <h3>Preferences</h3>
+                    </div>
+                    <div class="settings-section-body">
+                        <div class="preferences-grid">
+                            <div class="preference-item">
+                                <div class="preference-info">
+                                    <h4>Theme</h4>
+                                    <p>Choose between light and dark mode</p>
+                                </div>
+                                <div class="preference-control">
+                                    <div class="currency-selector">
+                                        <button class="currency-btn active">Light</button>
+                                        <button class="currency-btn">Dark</button>
+                                        <button class="currency-btn">System</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="preference-item">
+                                <div class="preference-info">
+                                    <h4>Currency</h4>
+                                    <p>Set your default currency for all transactions</p>
+                                </div>
+                                <div class="preference-control">
+                                    <div class="currency-selector">
+                                        <button class="currency-btn active">₹ INR</button>
+                                        <button class="currency-btn">$ USD</button>
+                                        <button class="currency-btn">€ EUR</button>
+                                        <button class="currency-btn">£ GBP</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="preference-item">
+                                <div class="preference-info">
+                                    <h4>Date Format</h4>
+                                    <p>Choose how dates are displayed</p>
+                                </div>
+                                <div class="preference-control">
+                                    <div class="currency-selector">
+                                        <button class="currency-btn active">DD/MM/YYYY</button>
+                                        <button class="currency-btn">MM/DD/YYYY</button>
+                                        <button class="currency-btn">YYYY-MM-DD</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="preference-item">
+                                <div class="preference-info">
+                                    <h4>Language</h4>
+                                    <p>Set your preferred language</p>
+                                </div>
+                                <div class="preference-control">
+                                    <div class="form-input-wrapper">
+                                        <select>
+                                            <option>English</option>
+                                            <option>Hindi</option>
+                                            <option>Spanish</option>
+                                            <option>French</option>
+                                            <option>German</option>
+                                        </select>
+                                        <i class="icon" data-lucide="chevron-down"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="preference-item">
+                                <div class="preference-info">
+                                    <h4>Default Transaction Type</h4>
+                                    <p>Set the default type for new transactions</p>
+                                </div>
+                                <div class="preference-control">
+                                    <div class="currency-selector">
+                                        <button class="currency-btn">Expense</button>
+                                        <button class="currency-btn active">Income</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="preference-item">
+                                <div class="preference-info">
+                                    <h4>Enable Notifications</h4>
+                                    <p>Get notified about important updates and reminders</p>
+                                </div>
+                                <div class="preference-control">
+                                    <div class="toggle-switch active"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="preference-item">
+                                <div class="preference-info">
+                                    <h4>Enable Analytics</h4>
+                                    <p>Allow us to collect anonymous usage data to improve the app</p>
+                                </div>
+                                <div class="preference-control">
+                                    <div class="toggle-switch"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button class="btn-primary">
+                                    <i class="icon" data-lucide="save"></i>
+                                    Save Preferences
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Notifications Section -->
+                <div class="settings-section" id="notifications-section" style="display: none;">
+                    <div class="settings-section-header">
+                        <h3>Notifications</h3>
+                        <button class="btn-primary btn-sm">
+                            <i class="icon icon-sm" data-lucide="bell"></i>
+                            Mark All as Read
+                        </button>
+                    </div>
+                    <div class="settings-section-body">
+                        <div class="notification-list">
+                            <div class="notification-item">
+                                <div class="notification-icon">
+                                    <i class="icon" data-lucide="trending-up"></i>
+                                    <div class="notification-unread"></div>
+                                </div>
+                                <div class="notification-content">
+                                    <div class="notification-header">
+                                        <span class="notification-title">Budget Alert</span>
+                                        <span class="notification-time">2 hours ago</span>
+                                    </div>
+                                    <p class="notification-message">You've spent 80% of your monthly budget. Consider reviewing your expenses.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="notification-item">
+                                <div class="notification-icon">
+                                    <i class="icon" data-lucide="gift"></i>
+                                    <div class="notification-unread"></div>
+                                </div>
+                                <div class="notification-content">
+                                    <div class="notification-header">
+                                        <span class="notification-title">New Feature Available</span>
+                                        <span class="notification-time">1 day ago</span>
+                                    </div>
+                                    <p class="notification-message">We've added recurring transaction support. Check it out!</p>
+                                </div>
+                            </div>
+                            
+                            <div class="notification-item">
+                                <div class="notification-icon">
+                                    <i class="icon" data-lucide="target"></i>
+                                </div>
+                                <div class="notification-content">
+                                    <div class="notification-header">
+                                        <span class="notification-title">Savings Goal Reached</span>
+                                        <span class="notification-time">3 days ago</span>
+                                    </div>
+                                    <p class="notification-message">Congratulations! You've reached your savings goal for the new laptop.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="notification-item">
+                                <div class="notification-icon">
+                                    <i class="icon" data-lucide="shield-check"></i>
+                                </div>
+                                <div class="notification-content">
+                                    <div class="notification-header">
+                                        <span class="notification-title">Security Update</span>
+                                        <span class="notification-time">1 week ago</span>
+                                    </div>
+                                    <p class="notification-message">Your account security has been enhanced with new encryption standards.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="notification-item">
+                                <div class="notification-icon">
+                                    <i class="icon" data-lucide="bar-chart-3"></i>
+                                </div>
+                                <div class="notification-content">
+                                    <div class="notification-header">
+                                        <span class="notification-title">Weekly Report</span>
+                                        <span class="notification-time">1 week ago</span>
+                                    </div>
+                                    <p class="notification-message">Your weekly expense report is ready. You spent ₹8,500 this week.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="preferences-grid" style="margin-top: var(--space-xl);">
+                            <div class="preference-item">
+                                <div class="preference-info">
+                                    <h4>Email Notifications</h4>
+                                    <p>Receive notifications via email</p>
+                                </div>
+                                <div class="preference-control">
+                                    <div class="toggle-switch active"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="preference-item">
+                                <div class="preference-info">
+                                    <h4>Push Notifications</h4>
+                                    <p>Receive push notifications on your device</p>
+                                </div>
+                                <div class="preference-control">
+                                    <div class="toggle-switch active"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="preference-item">
+                                <div class="preference-info">
+                                    <h4>Budget Alerts</h4>
+                                    <p>Get alerts when you approach your budget limits</p>
+                                </div>
+                                <div class="preference-control">
+                                    <div class="toggle-switch active"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="preference-item">
+                                <div class="preference-info">
+                                    <h4>Weekly Reports</h4>
+                                    <p>Receive weekly summary reports</p>
+                                </div>
+                                <div class="preference-control">
+                                    <div class="toggle-switch"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Security Section -->
+                <div class="settings-section" id="security-section" style="display: none;">
+                    <div class="settings-section-header">
+                        <h3>Security Settings</h3>
+                    </div>
+                    <div class="settings-section-body">
+                        <div class="security-list">
+                            <div class="security-item">
+                                <div class="security-info">
+                                    <div class="security-icon">
+                                        <i class="icon" data-lucide="lock"></i>
+                                    </div>
+                                    <div class="security-details">
+                                        <h4>Password</h4>
+                                        <p>Last changed 3 months ago</p>
+                                    </div>
+                                </div>
+                                <div class="security-status completed">Secure</div>
+                            </div>
+                            
+                            <div class="security-item">
+                                <div class="security-info">
+                                    <div class="security-icon">
+                                        <i class="icon" data-lucide="mail"></i>
+                                    </div>
+                                    <div class="security-details">
+                                        <h4>Email Verification</h4>
+                                        <p>john@student.edu</p>
+                                    </div>
+                                </div>
+                                <div class="security-status completed">Verified</div>
+                            </div>
+                            
+                            <div class="security-item">
+                                <div class="security-info">
+                                    <div class="security-icon">
+                                        <i class="icon" data-lucide="shield"></i>
+                                    </div>
+                                    <div class="security-details">
+                                        <h4>Two-Factor Authentication</h4>
+                                        <p>Add an extra layer of security</p>
+                                    </div>
+                                </div>
+                                <div class="security-status inactive">Disabled</div>
+                            </div>
+                            
+                            <div class="security-item">
+                                <div class="security-info">
+                                    <div class="security-icon">
+                                        <i class="icon" data-lucide="bell"></i>
+                                    </div>
+                                    <div class="security-details">
+                                        <h4>Security Alerts</h4>
+                                        <p>Get notified about suspicious activities</p>
+                                    </div>
+                                </div>
+                                <div class="security-status completed">Enabled</div>
+                            </div>
+                            
+                            <div class="security-item">
+                                <div class="security-info">
+                                    <div class="security-icon">
+                                        <i class="icon" data-lucide="key"></i>
+                                    </div>
+                                    <div class="security-details">
+                                        <h4>API Access</h4>
+                                        <p>Manage third-party application access</p>
+                                    </div>
+                                </div>
+                                <div class="security-status pending">1 Active</div>
+                            </div>
+                            
+                            <div class="security-item">
+                                <div class="security-info">
+                                    <div class="security-icon">
+                                        <i class="icon" data-lucide="history"></i>
+                                    </div>
+                                    <div class="security-details">
+                                        <h4>Login History</h4>
+                                        <p>View your recent login activities</p>
+                                    </div>
+                                </div>
+                                <div class="security-status completed">Active</div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions" style="margin-top: var(--space-xl);">
+                            <button class="btn-primary">
+                                <i class="icon" data-lucide="shield-check"></i>
+                                Review Security Settings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Danger Zone Section -->
+                <div class="settings-section" id="danger-section" style="display: none;">
+                    <div class="danger-zone">
+                        <div class="danger-zone-header">
+                            <i class="icon" data-lucide="alert-triangle"></i>
+                            <h3>Danger Zone</h3>
+                        </div>
+                        <div class="danger-zone-body">
+                            <div class="danger-item">
+                                <div class="danger-info">
+                                    <h4>Delete Account</h4>
+                                    <p>Permanently delete your account and all associated data. This action cannot be undone.</p>
+                                </div>
+                                <div class="danger-action">
+                                    <button class="btn btn-sm">
+                                        <i class="icon icon-sm" data-lucide="trash-2"></i>
+                                        Delete Account
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="danger-item">
+                                <div class="danger-info">
+                                    <h4>Delete All Data</h4>
+                                    <p>Delete all your transactions, budgets, and savings goals. Your account will remain intact.</p>
+                                </div>
+                                <div class="danger-action">
+                                    <button class="btn btn-sm">
+                                        <i class="icon icon-sm" data-lucide="database"></i>
+                                        Delete All Data
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="danger-item">
+                                <div class="danger-info">
+                                    <h4>Export Data Before Deletion</h4>
+                                    <p>We recommend exporting your data before performing any deletion. Once deleted, data cannot be recovered.</p>
+                                </div>
+                                <div class="danger-action">
+                                    <button class="btn-secondary btn-sm">
+                                        <i class="icon icon-sm" data-lucide="download"></i>
+                                        Export Data
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Initialize Lucide icons -->
+    <script>
+        lucide.createIcons();
+    </script>
+    
+    <!-- Settings Navigation -->
+    <script>
+        const navItems = document.querySelectorAll('.settings-nav-item');
+        const sections = {
+            'Profile': 'profile-section',
+            'Preferences': 'preferences-section',
+            'Notifications': 'notifications-section',
+            'Security': 'security-section',
+            'Danger Zone': 'danger-section'
+        };
+        
+        navItems.forEach(item => {
+            item.addEventListener('click', function() {
+                // Remove active class from all nav items
+                navItems.forEach(nav => nav.classList.remove('active'));
+                
+                // Add active class to clicked item
+                this.classList.add('active');
+                
+                // Hide all sections
+                Object.values(sections).forEach(sectionId => {
+                    document.getElementById(sectionId).style.display = 'none';
+                });
+                
+                // Show selected section
+                const sectionId = sections[this.textContent];
+                if (sectionId) {
+                    document.getElementById(sectionId).style.display = 'block';
+                }
+            });
+        });
+    </script>
+    
+    <!-- Currency selector functionality -->
+    <script>
+        document.querySelectorAll('.currency-selector').forEach(selector => {
+            selector.querySelectorAll('.currency-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    selector.querySelectorAll('.currency-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        });
+    </script>
+    
+    <!-- Toggle switch functionality -->
+    <script>
+        document.querySelectorAll('.toggle-switch').forEach(toggle => {
+            toggle.addEventListener('click', function() {
+                this.classList.toggle('active');
+            });
+        });
+    </script>
+</body>
+</html>

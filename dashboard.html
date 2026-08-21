@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Student Expense Management System</title>
+    
+    <!-- Font Imports -->
+    <link rel="preconnect" href="https://fontshare.com">
+    <link href="https://fontshare.com/v2/css?f[]=general-sans@600,700|instrument-serif@400,500&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Design System -->
+    <link rel="stylesheet" href="assets/css/design-system.css">
+    
+    <style>
+        /* Dashboard specific styles */
+        
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            background: var(--canvas);
+            border-right: 1px solid var(--border);
+            padding: var(--space-2xl);
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        
+        .sidebar-header {
+            margin-bottom: var(--space-2xl);
+        }
+        
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-lg);
+        }
+        
+        .sidebar-logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--text-primary);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--canvas);
+            font-weight: 700;
+            font-size: 18px;
+        }
+        
+        .sidebar-logo-text {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-md);
+            background: var(--bg-subtle);
+            border-radius: var(--radius-md);
+        }
+        
+        .sidebar-user-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-full);
+            background: linear-gradient(135deg, var(--accent), #16A34A);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--canvas);
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .sidebar-user-info h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        
+        .sidebar-user-info p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        
+        .sidebar-nav {
+            margin-top: var(--space-2xl);
+        }
+        
+        .nav-section {
+            margin-bottom: var(--space-xl);
+        }
+        
+        .nav-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: var(--space-sm);
+            padding: 0 var(--space-md);
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-sm) var(--space-md);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            transition: all var(--transition);
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .nav-item:hover {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+        }
+        
+        .nav-item.active {
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+        
+        .nav-item .icon {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .nav-item .badge {
+            margin-left: auto;
+            background: var(--accent);
+            color: var(--canvas);
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: var(--radius-full);
+        }
+        
+        .main-content {
+            padding: var(--space-2xl);
+        }
+        
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-2xl);
+            padding-bottom: var(--space-xl);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .top-bar-left h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        
+        .top-bar-left p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box input {
+            width: 300px;
+            padding: var(--space-sm) var(--space-lg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-full);
+            font-size: 14px;
+            background: var(--canvas);
+        }
+        
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-light);
+        }
+        
+        .search-box .icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            color: var(--text-muted);
+        }
+        
+        .user-dropdown {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: background var(--transition);
+        }
+        
+        .user-dropdown:hover {
+            background: var(--bg-subtle);
+        }
+        
+        .user-dropdown-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-full);
+            background: linear-gradient(135deg, var(--accent), #16A34A);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--canvas);
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .user-dropdown-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .user-dropdown .icon {
+            width: 16px;
+            height: 16px;
+            color: var(--text-muted);
+        }
+        
+        /* Hero balance section */
+        .balance-hero {
+            position: relative;
+            background: var(--canvas);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-3xl);
+            margin-bottom: var(--space-2xl);
+            overflow: hidden;
+        }
+        
+        .balance-hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 500px;
+            height: 500px;
+            background: var(--gradient-hero);
+            filter: blur(80px);
+            opacity: 0.8;
+        }
+        
+        .balance-content {
+            position: relative;
+            z-index: 10;
+        }
+        
+        .balance-eyebrow {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(var(--text-primary), 0.5);
+            margin-bottom: var(--space-sm);
+        }
+        
+        .balance-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: var(--space-lg);
+        }
+        
+        .balance-stat {
+            display: flex;
+            align-items: baseline;
+            gap: var(--space-xl);
+        }
+        
+        .balance-primary {
+            font-size: 48px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-primary);
+        }
+        
+        .balance-secondary {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-xs);
+        }
+        
+        .balance-secondary-stat {
+            font-size: 24px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+        
+        .balance-secondary-stat.income {
+            color: var(--accent);
+        }
+        
+        .balance-secondary-stat.expense {
+            color: #EF4444;
+        }
+        
+        .balance-secondary-label {
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+        
+        .balance-actions {
+            display: flex;
+            gap: var(--space-md);
+            margin-top: var(--space-2xl);
+        }
+        
+        /* Stats grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-xl);
+            margin-bottom: var(--space-2xl);
+        }
+        
+        .stat-card {
+            background: var(--canvas);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+        }
+        
+        .stat-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-lg);
+        }
+        
+        .stat-card-label {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+        
+        .stat-card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .stat-card-icon.green {
+            background: rgba(34, 197, 94, 0.1);
+        }
+        
+        .stat-card-icon.red {
+            background: rgba(239, 68, 68, 0.1);
+        }
+        
+        .stat-card-icon.blue {
+            background: rgba(59, 130, 246, 0.1);
+        }
+        
+        .stat-card-icon.orange {
+            background: rgba(249, 115, 22, 0.1);
+        }
+        
+        .stat-card-icon .icon {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .stat-card-icon.green .icon {
+            color: var(--accent);
+        }
+        
+        .stat-card-icon.red .icon {
+            color: #EF4444;
+        }
+        
+        .stat-card-icon.blue .icon {
+            color: #3B82F6;
+        }
+        
+        .stat-card-icon.orange .icon {
+            color: #F97316;
+        }
+        
+        .stat-card-value {
+            font-size: 32px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-primary);
+            margin-bottom: var(--space-xs);
+        }
+        
+        .stat-card-change {
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .stat-card-change.positive {
+            color: var(--accent);
+        }
+        
+        .stat-card-change.negative {
+            color: #EF4444;
+        }
+        
+        .stat-card-change .icon {
+            width: 14px;
+            height: 14px;
+        }
+        
+        /* Dashboard grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: var(--space-xl);
+            margin-bottom: var(--space-2xl);
+        }
+        
+        .card {
+            background: var(--canvas);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+        }
+        
+        .card-header {
+            padding: var(--space-xl);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .card-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .card-body {
+            padding: var(--space-xl);
+        }
+        
+        .card-actions {
+            display: flex;
+            gap: var(--space-sm);
+        }
+        
+        .card-action {
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all var(--transition);
+        }
+        
+        .card-action:hover {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+        }
+        
+        /* Chart container */
+        .chart-wrapper {
+            position: relative;
+            height: 280px;
+        }
+        
+        /* Transaction list */
+        .txn-list-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-lg);
+        }
+        
+        .txn-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+        
+        .txn-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-md) 0;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .txn-item:last-child {
+            border-bottom: none;
+        }
+        
+        .txn-category {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-full);
+            background: var(--bg-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .txn-category .icon {
+            width: 20px;
+            height: 20px;
+            color: var(--text-secondary);
+        }
+        
+        .txn-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .txn-desc {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+            display: block;
+            margin-bottom: 2px;
+        }
+        
+        .txn-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        
+        .txn-amount {
+            font-size: 14px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+        
+        .txn-amount.income {
+            color: var(--accent);
+        }
+        
+        .txn-amount.expense {
+            color: #EF4444;
+        }
+        
+        .txn-status {
+            margin-left: var(--space-sm);
+            padding: 2px 8px;
+            border-radius: var(--radius-full);
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+        }
+        
+        .txn-status.pending {
+            background: rgba(245, 158, 11, 0.1);
+            color: #F59E0B;
+        }
+        
+        .txn-status.completed {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--accent);
+        }
+        
+        /* Quick add section */
+        .quick-add {
+            background: var(--canvas);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+        }
+        
+        .quick-add-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-lg);
+        }
+        
+        .quick-add-inputs {
+            display: flex;
+            gap: var(--space-md);
+            margin-bottom: var(--space-lg);
+        }
+        
+        .quick-add-input {
+            flex: 1;
+        }
+        
+        .quick-add-input input {
+            width: 100%;
+            padding: var(--space-md);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+        }
+        
+        .quick-add-input input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-light);
+        }
+        
+        .quick-add-category {
+            position: relative;
+        }
+        
+        .quick-add-category input {
+            width: 100%;
+            padding: var(--space-md) var(--space-lg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            appearance: none;
+        }
+        
+        .quick-add-category .icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            color: var(--text-muted);
+        }
+        
+        .quick-add-buttons {
+            display: flex;
+            gap: var(--space-md);
+        }
+        
+        .quick-add-buttons .btn {
+            flex: 1;
+        }
+        
+        /* Budget progress */
+        .budget-card {
+            background: var(--canvas);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+        }
+        
+        .budget-header {
+            padding: var(--space-xl);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .budget-stats {
+            padding: var(--space-xl);
+            display: flex;
+            gap: var(--space-xl);
+        }
+        
+        .budget-stat {
+            flex: 1;
+        }
+        
+        .budget-stat-label {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: var(--space-xs);
+        }
+        
+        .budget-stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+        
+        .budget-stat-value.over {
+            color: #EF4444;
+        }
+        
+        .budget-stat-value.good {
+            color: var(--accent);
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: var(--border);
+            border-radius: var(--radius-full);
+            margin-top: var(--space-lg);
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: var(--radius-full);
+            transition: width 0.5s ease;
+        }
+        
+        .progress-fill.over {
+            background: #EF4444;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-top: var(--space-sm);
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .dashboard-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                display: none;
+            }
+            
+            .top-bar {
+                padding-bottom: 0;
+                border-bottom: none;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .balance-hero {
+                padding: var(--space-2xl);
+            }
+            
+            .balance-stat {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .quick-add-inputs {
+                flex-direction: column;
+            }
+            
+            .search-box input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <div class="sidebar-logo-icon">₹</div>
+                    <span class="sidebar-logo-text">ExpenseTrack</span>
+                </div>
+                
+                <div class="sidebar-user">
+                    <div class="sidebar-user-avatar">JD</div>
+                    <div class="sidebar-user-info">
+                        <h4>John Doe</h4>
+                        <p>john@student.edu</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a href="dashboard.html" class="nav-item active">
+                        <i class="icon" data-lucide="home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="analytics.html" class="nav-item">
+                        <i class="icon" data-lucide="bar-chart-3"></i>
+                        <span>Analytics</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Transactions</div>
+                    <a href="add-expense.html" class="nav-item">
+                        <i class="icon" data-lucide="plus-circle"></i>
+                        <span>Add Transaction</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i class="icon" data-lucide="list"></i>
+                        <span>All Transactions</span>
+                        <span class="badge">24</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Management</div>
+                    <a href="#" class="nav-item">
+                        <i class="icon" data-lucide="piggy-bank"></i>
+                        <span>Budgets</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i class="icon" data-lucide="target"></i>
+                        <span>Savings Goals</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i class="icon" data-lucide="tag"></i>
+                        <span>Categories</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Settings</div>
+                    <a href="settings.html" class="nav-item">
+                        <i class="icon" data-lucide="settings"></i>
+                        <span>Settings</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i class="icon" data-lucide="help-circle"></i>
+                        <span>Help & Support</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i class="icon" data-lucide="log-out"></i>
+                        <span>Log Out</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <div class="top-bar-left">
+                    <h1>Dashboard</h1>
+                    <p>Welcome back! Here's your financial overview.</p>
+                </div>
+                <div class="top-bar-right">
+                    <div class="search-box">
+                        <i class="icon" data-lucide="search"></i>
+                        <input type="text" placeholder="Search transactions...">
+                    </div>
+                    <div class="user-dropdown">
+                        <div class="user-dropdown-avatar">JD</div>
+                        <span class="user-dropdown-name">John Doe</span>
+                        <i class="icon" data-lucide="chevron-down"></i>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Hero Balance Section -->
+            <section class="balance-hero">
+                <div class="balance-content">
+                    <span class="balance-eyebrow">THIS MONTH</span>
+                    <p class="balance-title">Your Current Balance</p>
+                    <div class="balance-stat">
+                        <div class="balance-primary">₹84,320</div>
+                        <div class="balance-secondary">
+                            <span class="balance-secondary-stat income">+₹120,000</span>
+                            <span class="balance-secondary-label">Income</span>
+                        </div>
+                        <div class="balance-secondary">
+                            <span class="balance-secondary-stat expense">-₹35,680</span>
+                            <span class="balance-secondary-label">Expenses</span>
+                        </div>
+                    </div>
+                    <div class="balance-actions">
+                        <a href="add-expense.html" class="btn-accent">
+                            <i class="icon" data-lucide="plus"></i>
+                            Add Transaction
+                        </a>
+                        <a href="analytics.html" class="btn-secondary">
+                            <i class="icon" data-lucide="bar-chart-3"></i>
+                            View Analytics
+                        </a>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Stats Grid -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <span class="stat-card-label">Savings</span>
+                        <div class="stat-card-icon green">
+                            <i class="icon" data-lucide="piggy-bank"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card-value">₹45,200</div>
+                    <div class="stat-card-change positive">
+                        <i class="icon" data-lucide="trending-up"></i>
+                        +12% from last month
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <span class="stat-card-label">Average Expense</span>
+                        <div class="stat-card-icon orange">
+                            <i class="icon" data-lucide="credit-card"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card-value">₹1,200</div>
+                    <div class="stat-card-change negative">
+                        <i class="icon" data-lucide="trending-down"></i>
+                        -8% from last month
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <span class="stat-card-label">Budget Remaining</span>
+                        <div class="stat-card-icon blue">
+                            <i class="icon" data-lucide="target"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card-value">₹15,000</div>
+                    <div class="stat-card-change positive">
+                        <i class="icon" data-lucide="check-circle"></i>
+                        On track
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <span class="stat-card-label">Net Worth</span>
+                        <div class="stat-card-icon green">
+                            <i class="icon" data-lucide="trending-up"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card-value">₹185,400</div>
+                    <div class="stat-card-change positive">
+                        <i class="icon" data-lucide="trending-up"></i>
+                        +₹24,320 this month
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Dashboard Grid -->
+            <section class="dashboard-grid">
+                <!-- Spending Trend Chart -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Spending Trend</h3>
+                        <div class="card-actions">
+                            <button class="card-action">Week</button>
+                            <button class="card-action active">Month</button>
+                            <button class="card-action">Year</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-wrapper">
+                            <canvas id="spendingTrendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Add & Recent Activity -->
+                <div class="card-stack" style="display: flex; flex-direction: column; gap: var(--space-xl);">
+                    <!-- Quick Add -->
+                    <div class="quick-add">
+                        <div class="quick-add-header">
+                            <h3>Quick Add</h3>
+                        </div>
+                        <div class="quick-add-inputs">
+                            <div class="quick-add-input">
+                                <input type="text" placeholder="Description">
+                            </div>
+                            <div class="quick-add-input">
+                                <input type="number" placeholder="Amount">
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: var(--space-md); margin-bottom: var(--space-lg);">
+                            <div class="quick-add-category" style="flex: 1;">
+                                <select>
+                                    <option>Category</option>
+                                    <option>Food</option>
+                                    <option>Transport</option>
+                                    <option>Books</option>
+                                    <option>Entertainment</option>
+                                </select>
+                                <i class="icon" data-lucide="chevron-down"></i>
+                            </div>
+                            <div style="flex: 1;">
+                                <select style="width: 100%; padding: var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 14px;">
+                                    <option>Income</option>
+                                    <option>Expense</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="quick-add-buttons">
+                            <button class="btn-accent">
+                                <i class="icon" data-lucide="plus"></i>
+                                Add Transaction
+                            </button>
+                            <button class="btn-secondary">Cancel</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Budget Progress -->
+                    <div class="budget-card">
+                        <div class="budget-header">
+                            <h3>Monthly Budget</h3>
+                            <span class="btn-secondary btn-sm">Edit</span>
+                        </div>
+                        <div class="budget-stats">
+                            <div class="budget-stat">
+                                <div class="budget-stat-label">Limit</div>
+                                <div class="budget-stat-value">₹50,000</div>
+                            </div>
+                            <div class="budget-stat">
+                                <div class="budget-stat-label">Spent</div>
+                                <div class="budget-stat-value">₹35,000</div>
+                            </div>
+                            <div class="budget-stat">
+                                <div class="budget-stat-label">Remaining</div>
+                                <div class="budget-stat-value good">₹15,000</div>
+                            </div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 70%;"></div>
+                        </div>
+                        <div class="progress-label">
+                            <span>70% used</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Recent Transactions -->
+            <section class="card">
+                <div class="card-header">
+                    <h3>Recent Transactions</h3>
+                    <div class="card-actions">
+                        <button class="card-action">
+                            <i class="icon icon-sm" data-lucide="filter"></i>
+                            Filter
+                        </button>
+                        <button class="card-action">
+                            <i class="icon icon-sm" data-lucide="sort"></i>
+                            Sort
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="txn-list-header">
+                        <span style="font-size: 13px; color: var(--text-muted);">Last 10 transactions</span>
+                        <a href="#" style="font-size: 13px; color: var(--accent); font-weight: 500;">View All</a>
+                    </div>
+                    <div class="txn-list">
+                        <div class="txn-item">
+                            <div class="txn-category">
+                                <i class="icon" data-lucide="book-open"></i>
+                            </div>
+                            <div class="txn-info">
+                                <span class="txn-desc">Tuition Fee - Semester 2</span>
+                                <span class="txn-meta">2 days ago • Education</span>
+                            </div>
+                            <div class="txn-amount income">+₹50,000</div>
+                            <span class="txn-status completed">Completed</span>
+                        </div>
+                        
+                        <div class="txn-item">
+                            <div class="txn-category">
+                                <i class="icon" data-lucide="shopping-bag"></i>
+                            </div>
+                            <div class="txn-info">
+                                <span class="txn-desc">Groceries - Supermarket</span>
+                                <span class="txn-meta">Today • Food</span>
+                            </div>
+                            <div class="txn-amount expense">-₹2,500</div>
+                            <span class="txn-status completed">Completed</span>
+                        </div>
+                        
+                        <div class="txn-item">
+                            <div class="txn-category">
+                                <i class="icon" data-lucide="bus"></i>
+                            </div>
+                            <div class="txn-info">
+                                <span class="txn-desc">Transport - Monthly Pass</span>
+                                <span class="txn-meta">Yesterday • Transport</span>
+                            </div>
+                            <div class="txn-amount expense">-₹1,200</div>
+                            <span class="txn-status completed">Completed</span>
+                        </div>
+                        
+                        <div class="txn-item">
+                            <div class="txn-category">
+                                <i class="icon" data-lucide="coffee"></i>
+                            </div>
+                            <div class="txn-info">
+                                <span class="txn-desc">Coffee with Friends</span>
+                                <span class="txn-meta">3 days ago • Food</span>
+                            </div>
+                            <div class="txn-amount expense">-₹850</div>
+                            <span class="txn-status completed">Completed</span>
+                        </div>
+                        
+                        <div class="txn-item">
+                            <div class="txn-category">
+                                <i class="icon" data-lucide="book"></i>
+                            </div>
+                            <div class="txn-info">
+                                <span class="txn-desc">Textbooks - Spring Semester</span>
+                                <span class="txn-meta">4 days ago • Books</span>
+                            </div>
+                            <div class="txn-amount expense">-₹4,200</div>
+                            <span class="txn-status completed">Completed</span>
+                        </div>
+                        
+                        <div class="txn-item">
+                            <div class="txn-category">
+                                <i class="icon" data-lucide="gift"></i>
+                            </div>
+                            <div class="txn-info">
+                                <span class="txn-desc">Birthday Gift from Mom</span>
+                                <span class="txn-meta">5 days ago • Gift</span>
+                            </div>
+                            <div class="txn-amount income">+₹5,000</div>
+                            <span class="txn-status completed">Completed</span>
+                        </div>
+                        
+                        <div class="txn-item">
+                            <div class="txn-category">
+                                <i class="icon" data-lucide="film"></i>
+                            </div>
+                            <div class="txn-info">
+                                <span class="txn-desc">Movie Night</span>
+                                <span class="txn-meta">1 week ago • Entertainment</span>
+                            </div>
+                            <div class="txn-amount expense">-₹600</div>
+                            <span class="txn-status completed">Completed</span>
+                        </div>
+                        
+                        <div class="txn-item">
+                            <div class="txn-category">
+                                <i class="icon" data-lucide="wifi"></i>
+                            </div>
+                            <div class="txn-info">
+                                <span class="txn-desc">Internet Bill</span>
+                                <span class="txn-meta">1 week ago • Utilities</span>
+                            </div>
+                            <div class="txn-amount expense">-₹800</div>
+                            <span class="txn-status pending">Pending</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- Initialize Lucide icons -->
+    <script>
+        lucide.createIcons();
+    </script>
+    
+    <!-- Initialize Chart.js -->
+    <script>
+        // Spending Trend Chart
+        const spendingTrendCtx = document.getElementById('spendingTrendChart');
+        
+        if (spendingTrendCtx) {
+            new Chart(spendingTrendCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan 1', 'Jan 8', 'Jan 15', 'Jan 22', 'Jan 29', 'Feb 5'],
+                    datasets: [{
+                        label: 'Expenses',
+                        data: [12000, 15000, 8000, 22000, 18000, 35680],
+                        borderColor: '#22C55E',
+                        backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0,
+                        pointHoverRadius: 6,
+                        pointHoverBackgroundColor: '#22C55E',
+                        pointHoverBorderColor: '#fff',
+                        pointHoverBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: '#14171A',
+                            titleColor: '#fff',
+                            bodyColor: '#fff',
+                            padding: 12,
+                            cornerRadius: 8,
+                            displayColors: false,
+                            callbacks: {
+                                label: function(context) {
+                                    return '₹' + context.parsed.y.toLocaleString('en-IN');
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: '#14171A',
+                                font: {
+                                    size: 12,
+                                    family: 'General Sans'
+                                }
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: '#ECECEC',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: '#14171A',
+                                font: {
+                                    size: 12,
+                                    family: 'General Sans'
+                                },
+                                callback: function(value) {
+                                    return '₹' + value.toLocaleString('en-IN');
+                                }
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

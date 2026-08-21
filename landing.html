@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Expense Management System</title>
+    
+    <!-- Font Imports -->
+    <link rel="preconnect" href="https://fontshare.com">
+    <link href="https://fontshare.com/v2/css?f[]=general-sans@600,700|instrument-serif@400,500&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Design System -->
+    <link rel="stylesheet" href="assets/css/design-system.css">
+    
+    <style>
+        /* Landing page specific styles */
+        
+        /* Gradient mesh background (visitors.now pattern) */
+        .landing-hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .gradient-mesh {
+            position: absolute;
+            top: -20%;
+            left: -20%;
+            right: -20%;
+            bottom: -20%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(34, 197, 94, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(34, 197, 94, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
+            filter: blur(60px);
+            animation: float 20s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(30px, -30px) rotate(5deg); }
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            max-width: 800px;
+            padding: 0 var(--space-xl);
+        }
+        
+        .product-screenshot {
+            position: relative;
+            margin-top: var(--space-5xl);
+            perspective: 1000px;
+        }
+        
+        .screenshot-frame {
+            background: var(--canvas);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            box-shadow: 0 20px 60px rgba(20, 23, 26, 0.1);
+            transform: rotateX(5deg) rotateY(-5deg);
+            transition: transform 0.3s ease;
+        }
+        
+        .screenshot-frame:hover {
+            transform: rotateX(0deg) rotateY(0deg);
+        }
+        
+        .screenshot-image {
+            width: 100%;
+            max-width: 600px;
+            border-radius: var(--radius-md);
+            opacity: 0.9;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--space-xl);
+            margin-top: var(--space-5xl);
+        }
+        
+        .feature-card {
+            background: var(--canvas);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-2xl);
+            text-align: left;
+        }
+        
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--bg-subtle);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: var(--space-lg);
+        }
+        
+        .feature-icon .icon {
+            width: 24px;
+            height: 24px;
+            color: var(--text-secondary);
+        }
+        
+        .feature-card h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: var(--space-sm);
+        }
+        
+        .feature-card p {
+            color: var(--text-secondary);
+            line-height: var(--leading-normal);
+        }
+        
+        .cta-section {
+            text-align: center;
+            margin-top: var(--space-5xl);
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: var(--space-md);
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .login-link {
+            margin-top: var(--space-xl);
+            color: var(--text-secondary);
+        }
+        
+        .login-link a {
+            color: var(--accent);
+            font-weight: 500;
+        }
+        
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Footer */
+        .landing-footer {
+            margin-top: var(--space-5xl);
+            padding-top: var(--space-2xl);
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--text-muted);
+        }
+        
+        .social-links {
+            display: flex;
+            gap: var(--space-md);
+            justify-content: center;
+            margin-bottom: var(--space-lg);
+        }
+        
+        .social-links a {
+            color: var(--text-muted);
+            transition: color var(--transition);
+        }
+        
+        .social-links a:hover {
+            color: var(--text-primary);
+        }
+        
+        /* Decorative elements */
+        .decorative-dot {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            opacity: 0.3;
+        }
+        
+        .decorative-dot:nth-child(1) { top: 10%; left: 15%; }
+        .decorative-dot:nth-child(2) { top: 60%; right: 10%; }
+        .decorative-dot:nth-child(3) { bottom: 20%; left: 20%; }
+    </style>
+</head>
+<body>
+    <main class="landing-hero">
+        <!-- Gradient mesh background -->
+        <div class="gradient-mesh"></div>
+        
+        <!-- Decorative dots -->
+        <div class="decorative-dot"></div>
+        <div class="decorative-dot"></div>
+        <div class="decorative-dot"></div>
+        
+        <div class="hero-content">
+            <!-- Eyebrow badge -->
+            <span class="eyebrow">STUDENT FINANCE SIMPLIFIED</span>
+            
+            <!-- Hero headline with serif-italic accent -->
+            <h1 class="hero-title">
+                Track your <span class="serif-italic">spending</span> 
+                before it tracks you.
+            </h1>
+            
+            <p class="body-text mt-lg" style="font-size: 18px; max-width: 600px; margin: 0 auto;">
+                A beautifully designed expense management system built for students. 
+                Track income, expenses, and savings with <span class="pill-badge">
+                    <i class="icon" data-lucide="trending-up"></i> 
+                    zero friction
+                </span> and maximum clarity.
+            </p>
+            
+            <!-- CTA buttons -->
+            <div class="btn-group mt-xl">
+                <a href="login.php" class="btn-primary btn-lg">
+                    <i class="icon" data-lucide="log-in"></i>
+                    Sign In
+                </a>
+                <a href="register.php" class="btn-secondary btn-lg">
+                    <i class="icon" data-lucide="user-plus"></i>
+                    Create Account
+                </a>
+            </div>
+            
+            <div class="login-link">
+                Already have an account? <a href="login.php">Sign in</a>
+            </div>
+        </div>
+        
+        <!-- Product screenshot mockup (visitors.now pattern) -->
+        <div class="product-screenshot">
+            <div class="screenshot-frame">
+                <div style="background: var(--bg-subtle); border-radius: var(--radius-md); padding: var(--space-xl);">
+                    <!-- Mock dashboard preview -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-lg);">
+                        <div>
+                            <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">THIS MONTH</div>
+                            <div style="font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums;">₹84,320</div>
+                            <div style="font-size: 12px; color: var(--text-muted);">Current Balance</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">INCOME</div>
+                            <div style="font-size: 24px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums;">₹120,000</div>
+                            <div style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">EXPENSES</div>
+                            <div style="font-size: 24px; font-weight: 600; color: #EF4444; font-variant-numeric: tabular-nums;">₹35,680</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Mock chart -->
+                    <div style="height: 120px; background: linear-gradient(to right, rgba(34, 197, 94, 0.1), rgba(34, 197, 94, 0.3)); border-radius: var(--radius-sm); margin-bottom: var(--space-lg);"></div>
+                    
+                    <!-- Mock transaction list -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-md) 0; border-bottom: 1px solid var(--border);">
+                        <div style="display: flex; align-items: center; gap: var(--space-sm);">
+                            <div style="width: 32px; height: 32px; background: rgba(34, 197, 94, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                <i class="icon" data-lucide="arrow-down-left" style="width: 16px; height: 16px; color: var(--accent);"></i>
+                            </div>
+                            <div>
+                                <div style="font-weight: 500;">Tuition Fee</div>
+                                <div style="font-size: 12px; color: var(--text-muted);">2 days ago</div>
+                            </div>
+                        </div>
+                        <div style="font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums;">+₹50,000</div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-md) 0;">
+                        <div style="display: flex; align-items: center; gap: var(--space-sm);">
+                            <div style="width: 32px; height: 32px; background: rgba(239, 68, 68, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                <i class="icon" data-lucide="arrow-up-right" style="width: 16px; height: 16px; color: #EF4444;"></i>
+                            </div>
+                            <div>
+                                <div style="font-weight: 500;">Books & Supplies</div>
+                                <div style="font-size: 12px; color: var(--text-muted);">Today</div>
+                            </div>
+                        </div>
+                        <div style="font-weight: 600; color: #EF4444; font-variant-numeric: tabular-nums;">-₹2,500</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Features section -->
+    <section class="section">
+        <div class="page-container">
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="icon" data-lucide="wallet"></i>
+                    </div>
+                    <h3>Smart Tracking</h3>
+                    <p>Automatically categorize your expenses and income. See where your money goes with beautiful, easy-to-understand visualizations.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="icon" data-lucide="bar-chart-3"></i>
+                    </div>
+                    <h3>Powerful Analytics</h3>
+                    <p>Get deep insights into your spending habits. Track trends over time and make data-driven decisions about your finances.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="icon" data-lucide="target"></i>
+                    </div>
+                    <h3>Budget Goals</h3>
+                    <p>Set monthly budgets and savings goals. Get notified when you're approaching your limits and stay on track.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="icon" data-lucide="shield-check"></i>
+                    </div>
+                    <h3>Secure & Private</h3>
+                    <p>Your financial data is encrypted and protected. We never share your information with third parties without your permission.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="icon" data-lucide="zap"></i>
+                    </div>
+                    <h3>Lightning Fast</h3>
+                    <p>Built for performance with instant updates. Add transactions, check balances, and view reports without any lag.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="icon" data-lucide="smartphone"></i>
+                    </div>
+                    <h3>Mobile Ready</h3>
+                    <p>Fully responsive design that works beautifully on all devices. Manage your finances from your phone, tablet, or computer.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- CTA section -->
+    <section class="section-sm">
+        <div class="page-container">
+            <div class="cta-section">
+                <span class="eyebrow">READY TO TAKE CONTROL?</span>
+                <h2 class="section-title mt-sm">Start managing your money better today.</h2>
+                <p class="body-text mt-md" style="max-width: 500px; margin: 0 auto;">
+                    Join thousands of students who have transformed their financial habits. 
+                    It's free, easy, and takes less than a minute to get started.
+                </p>
+                <div class="btn-group mt-xl">
+                    <a href="register.php" class="btn-accent btn-lg">
+                        <i class="icon" data-lucide="rocket"></i>
+                        Get Started Free
+                    </a>
+                    <a href="login.php" class="btn-secondary btn-lg">
+                        <i class="icon" data-lucide="log-in"></i>
+                        Sign In
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="landing-footer">
+        <div class="page-container">
+            <div class="social-links">
+                <a href="#" aria-label="GitHub">
+                    <i class="icon icon-lg" data-lucide="github"></i>
+                </a>
+                <a href="#" aria-label="Twitter">
+                    <i class="icon icon-lg" data-lucide="twitter"></i>
+                </a>
+                <a href="#" aria-label="LinkedIn">
+                    <i class="icon icon-lg" data-lucide="linkedin"></i>
+                </a>
+            </div>
+            <p>&copy; 2024 Student Expense Management System. All rights reserved.</p>
+            <p style="margin-top: var(--space-sm); font-size: 12px;">
+                Built with <i class="icon icon-sm" data-lucide="heart" style="color: var(--accent);"></i> for students, by students.
+            </p>
+        </div>
+    </footer>
+    
+    <!-- Initialize Lucide icons -->
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

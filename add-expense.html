@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Transaction - Student Expense Management System</title>
+    
+    <!-- Font Imports -->
+    <link rel="preconnect" href="https://fontshare.com">
+    <link href="https://fontshare.com/v2/css?f[]=general-sans@600,700|instrument-serif@400,500&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Design System -->
+    <link rel="stylesheet" href="assets/css/design-system.css">
+    
+    <style>
+        /* Add Expense page specific styles */
+        
+        .add-expense-layout {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            background: var(--canvas);
+            border-right: 1px solid var(--border);
+            padding: var(--space-2xl);
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        
+        .sidebar-header {
+            margin-bottom: var(--space-2xl);
+        }
+        
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-lg);
+        }
+        
+        .sidebar-logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--text-primary);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--canvas);
+            font-weight: 700;
+            font-size: 18px;
+        }
+        
+        .sidebar-logo-text {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-md);
+            background: var(--bg-subtle);
+            border-radius: var(--radius-md);
+        }
+        
+        .sidebar-user-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-full);
+            background: linear-gradient(135deg, var(--accent), #16A34A);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--canvas);
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .sidebar-user-info h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        
+        .sidebar-user-info p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        
+        .sidebar-nav {
+            margin-top: var(--space-2xl);
+        }
+        
+        .nav-section {
+            margin-bottom: var(--space-xl);
+        }
+        
+        .nav-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: var(--space-sm);
+            padding: 0 var(--space-md);
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-sm) var(--space-md);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            transition: all var(--transition);
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .nav-item:hover {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+        }
+        
+        .nav-item.active {
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+        
+        .nav-item .icon {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .main-content {
+            padding: var(--space-2xl);
+        }
+        
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-2xl);
+            padding-bottom: var(--space-xl);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .top-bar-left h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        
+        .top-bar-left p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+        
+        .user-dropdown {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: background var(--transition);
+        }
+        
+        .user-dropdown:hover {
+            background: var(--bg-subtle);
+        }
+        
+        .user-dropdown-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-full);
+            background: linear-gradient(135deg, var(--accent), #16A34A);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--canvas);
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .user-dropdown-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .user-dropdown .icon {
+            width: 16px;
+            height: 16px;
+            color: var(--text-muted);
+        }
+        
+        /* Add Expense Hero (wrangle.ai style) */
+        .add-expense-hero {
+            position: relative;
+            background: var(--canvas);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-3xl);
+            margin-bottom: var(--space-2xl);
+            overflow: hidden;
+        }
+        
+        .add-expense-hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 500px;
+            height: 500px;
+            background: var(--gradient-hero);
+            filter: blur(80px);
+            opacity: 0.8;
+        }
+        
+        .add-expense-content {
+            position: relative;
+            z-index: 10;
+        }
+        
+        .add-expense-eyebrow {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(var(--text-primary), 0.5);
+            margin-bottom: var(--space-sm);
+        }
+        
+        .add-expense-title {
+            font-size: 36px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: var(--space-lg);
+        }
+        
+        .add-expense-description {
+            font-size: 16px;
+            color: var(--text-secondary);
+            line-height: var(--leading-normal);
+            margin-bottom: var(--space-xl);
+            max-width: 500px;
+        }
+        
+        /* Search hero input (wrangle style) */
+        .search-hero {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            margin-bottom: var(--space-xl);
+        }
+        
+        .search-hero-input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        
+        .search-hero-input-wrapper input {
+            flex: 1;
+            padding: var(--space-md) var(--space-xl);
+            border: none;
+            background: none;
+            font-size: 18px;
+            font-weight: 500;
+        }
+        
+        .search-hero-input-wrapper input:focus {
+            outline: none;
+        }
+        
+        .search-hero-input-wrapper input::placeholder {
+            color: var(--text-muted);
+        }
+        
+        .search-hero-input-wrapper .icon {
+            position: absolute;
+            left: 16px;
+            width: 24px;
+            height: 24px;
+            color: var(--text-muted);
+        }
+        
+        .search-hero-action {
+            padding: var(--space-sm) var(--space-lg);
+            background: var(--accent);
+            color: var(--canvas);
+            border-radius: var(--radius-full);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+        
+        .search-hero-action:hover {
+            background: var(--accent-hover);
+        }
+        
+        /* Category pill chips */
+        .category-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-sm);
+            margin-top: var(--space-lg);
+        }
+        
+        .category-chip {
+            background: var(--canvas);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-full);
+            padding: var(--space-sm) var(--space-md);
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-xs);
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+        
+        .category-chip:hover {
+            background: var(--bg-subtle);
+            border-color: var(--text-muted);
+            color: var(--text-primary);
+        }
+        
+        .category-chip.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--canvas);
+        }
+        
+        .category-chip .icon {
+            width: 18px;
+            height: 18px;
+        }
+        
+        /* Form container */
+        .form-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: var(--space-2xl);
+            margin-top: var(--space-2xl);
+        }
+        
+        .form-section {
+            background: var(--canvas);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+        }
+        
+        .form-section-header {
+            margin-bottom: var(--space-xl);
+        }
+        
+        .form-section-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: var(--space-xs);
+        }
+        
+        .form-section-header p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        
+        .form-grid {
+            display: grid;
+            gap: var(--space-lg);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-lg);
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+        
+        .form-label {
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+        
+        .form-input-wrapper {
+            position: relative;
+        }
+        
+        .form-input-wrapper input,
+        .form-input-wrapper select,
+        .form-input-wrapper textarea {
+            width: 100%;
+            padding: var(--space-md);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            background: var(--canvas);
+            transition: all var(--transition);
+        }
+        
+        .form-input-wrapper input:focus,
+        .form-input-wrapper select:focus,
+        .form-input-wrapper textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-light);
+        }
+        
+        .form-input-wrapper input::placeholder {
+            color: var(--text-muted);
+        }
+        
+        .form-input-wrapper .icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            color: var(--text-muted);
+        }
+        
+        .form-input-wrapper select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2314171A' stroke-width='1.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: var(--space-2xl);
+        }
+        
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .form-hint {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        
+        /* Transaction type toggle */
+        .type-toggle {
+            display: flex;
+            background: var(--bg-subtle);
+            border-radius: var(--radius-full);
+            padding: 4px;
+            border: 1px solid var(--border);
+        }
+        
+        .type-toggle-btn {
+            flex: 1;
+            padding: var(--space-sm) var(--space-md);
+            border-radius: var(--radius-full);
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-xs);
+        }
+        
+        .type-toggle-btn.active {
+            background: var(--accent);
+            color: var(--canvas);
+        }
+        
+        .type-toggle-btn .icon {
+            width: 18px;
+            height: 18px;
+        }
+        
+        /* Date picker */
+        .date-picker {
+            position: relative;
+        }
+        
+        .date-picker input {
+            width: 100%;
+            padding: var(--space-md);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            background: var(--canvas);
+        }
+        
+        .date-picker input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-light);
+        }
+        
+        .date-picker .icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            color: var(--text-muted);
+        }
+        
+        /* Amount input */
+        .amount-input {
+            position: relative;
+        }
+        
+        .amount-input .currency {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+        
+        .amount-input input {
+            padding-left: var(--space-2xl);
+            font-size: 20px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+        
+        /* Form actions */
+        .form-actions {
+            display: flex;
+            gap: var(--space-md);
+            margin-top: var(--space-2xl);
+        }
+        
+        .form-actions .btn {
+            flex: 1;
+        }
+        
+        /* Quick actions sidebar */
+        .quick-actions {
+            background: var(--canvas);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+        }
+        
+        .quick-actions-header {
+            padding: var(--space-xl);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .quick-actions-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .quick-actions-list {
+            padding: var(--space-xl);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+        
+        .quick-action-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-md);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition);
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .quick-action-item:hover {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+        }
+        
+        .quick-action-item .icon {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .quick-action-item span {
+            flex: 1;
+        }
+        
+        .quick-action-item .shortcut {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+        
+        /* Recurring transaction */
+        .recurring-section {
+            background: var(--canvas);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            margin-top: var(--space-xl);
+        }
+        
+        .recurring-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-lg);
+        }
+        
+        .recurring-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .recurring-toggle {
+            position: relative;
+            width: 48px;
+            height: 24px;
+            background: var(--border);
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            transition: background var(--transition);
+        }
+        
+        .recurring-toggle::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: var(--canvas);
+            border-radius: 50%;
+            transition: transform var(--transition);
+        }
+        
+        .recurring-toggle.active {
+            background: var(--accent);
+        }
+        
+        .recurring-toggle.active::before {
+            transform: translateX(24px);
+        }
+        
+        .recurring-options {
+            display: none;
+            margin-top: var(--space-lg);
+        }
+        
+        .recurring-options.active {
+            display: block;
+        }
+        
+        .recurring-frequency {
+            display: flex;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-md);
+        }
+        
+        .recurring-frequency-btn {
+            flex: 1;
+            padding: var(--space-sm) var(--space-md);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+        
+        .recurring-frequency-btn:hover {
+            background: var(--bg-subtle);
+        }
+        
+        .recurring-frequency-btn.active {
+            background: var(--accent-light);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        
+        .recurring-end {
+            margin-top: var(--space-md);
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .add-expense-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                display: none;
+            }
+            
+            .top-bar {
+                padding-bottom: 0;
+                border-bottom: none;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .add-expense-hero {
+                padding: var(--space-2xl);
+            }
+            
+            .add-expense-title {
+                font-size: 28px;
+            }
+            
+            .form-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-hero-input-wrapper input {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="add-expense-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <div class="sidebar-logo-icon">₹</div>
+                    <span class="sidebar-logo-text">ExpenseTrack</span>
+                </div>
+                
+                <div class="sidebar-user">
+                    <div class="sidebar-user-avatar">JD</div>
+                    <div class="sidebar-user-info">
+                        <h4>John Doe</h4>
+                        <p>john@student.edu</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a href="dashboard.html" class="nav-item">
+                        <i class="icon" data-lucide="home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="analytics.html" class="nav-item">
+                        <i class="icon" data-lucide="bar-chart-3"></i>
+                        <span>Analytics</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Transactions</div>
+                    <a href="add-expense.html" class="nav-item active">
+                        <i class="icon" data-lucide="plus-circle"></i>
+                        <span>Add Transaction</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i class="icon" data-lucide="list"></i>
+                        <span>All Transactions</span>
+                        <span class="badge">24</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Management</div>
+                    <a href="#" class="nav-item">
+                        <i class="icon" data-lucide="piggy-bank"></i>
+                        <span>Budgets</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i class="icon" data-lucide="target"></i>
+                        <span>Savings Goals</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i class="icon" data-lucide="tag"></i>
+                        <span>Categories</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Settings</div>
+                    <a href="settings.html" class="nav-item">
+                        <i class="icon" data-lucide="settings"></i>
+                        <span>Settings</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i class="icon" data-lucide="help-circle"></i>
+                        <span>Help & Support</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i class="icon" data-lucide="log-out"></i>
+                        <span>Log Out</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <div class="top-bar-left">
+                    <h1>Add Transaction</h1>
+                    <p>Record your income or expenses</p>
+                </div>
+                <div class="top-bar-right">
+                    <div class="user-dropdown">
+                        <div class="user-dropdown-avatar">JD</div>
+                        <span class="user-dropdown-name">John Doe</span>
+                        <i class="icon" data-lucide="chevron-down"></i>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Add Expense Hero (wrangle.ai style) -->
+            <section class="add-expense-hero">
+                <div class="add-expense-content">
+                    <span class="add-expense-eyebrow">NEW TRANSACTION</span>
+                    <h1 class="add-expense-title">Add Your Transaction</h1>
+                    <p class="add-expense-description">
+                        Track spending across <span class="pill-badge">
+                            <i class="icon icon-sm" data-lucide="utensils"></i> 
+                            Food
+                        </span>, <span class="pill-badge">
+                            <i class="icon icon-sm" data-lucide="bus"></i> 
+                            Transport
+                        </span>, and <span class="pill-badge">
+                            <i class="icon icon-sm" data-lucide="book-open"></i> 
+                            Books
+                        </span> categories.
+                    </p>
+                    
+                    <!-- Search hero input -->
+                    <div class="search-hero">
+                        <div class="search-hero-input-wrapper">
+                            <i class="icon" data-lucide="search"></i>
+                            <input type="text" placeholder="Start typing to describe your transaction...">
+                        </div>
+                        <button class="search-hero-action">
+                            <i class="icon icon-sm" data-lucide="plus"></i>
+                            Quick Add
+                        </button>
+                    </div>
+                    
+                    <!-- Category pill chips -->
+                    <div class="category-chips">
+                        <button class="category-chip active" data-category="food">
+                            <i class="icon" data-lucide="utensils"></i>
+                            Food
+                        </button>
+                        <button class="category-chip" data-category="transport">
+                            <i class="icon" data-lucide="bus"></i>
+                            Transport
+                        </button>
+                        <button class="category-chip" data-category="books">
+                            <i class="icon" data-lucide="book-open"></i>
+                            Books
+                        </button>
+                        <button class="category-chip" data-category="entertainment">
+                            <i class="icon" data-lucide="film"></i>
+                            Entertainment
+                        </button>
+                        <button class="category-chip" data-category="education">
+                            <i class="icon" data-lucide="graduation-cap"></i>
+                            Education
+                        </button>
+                        <button class="category-chip" data-category="shopping">
+                            <i class="icon" data-lucide="shopping-bag"></i>
+                            Shopping
+                        </button>
+                        <button class="category-chip" data-category="health">
+                            <i class="icon" data-lucide="heart"></i>
+                            Health
+                        </button>
+                        <button class="category-chip" data-category="other">
+                            <i class="icon" data-lucide="more-horizontal"></i>
+                            Other
+                        </button>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Form Container -->
+            <div class="form-container">
+                <!-- Main Form -->
+                <div class="form-section">
+                    <div class="form-section-header">
+                        <h3>Transaction Details</h3>
+                        <p>Fill in the information below to add your transaction</p>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <!-- Transaction Type -->
+                        <div class="form-group">
+                            <label class="form-label">Transaction Type</label>
+                            <div class="type-toggle">
+                                <button class="type-toggle-btn active" data-type="expense">
+                                    <i class="icon" data-lucide="arrow-up-right"></i>
+                                    Expense
+                                </button>
+                                <button class="type-toggle-btn" data-type="income">
+                                    <i class="icon" data-lucide="arrow-down-left"></i>
+                                    Income
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Amount -->
+                        <div class="form-group">
+                            <label class="form-label">Amount</label>
+                            <div class="amount-input form-input-wrapper">
+                                <span class="currency">₹</span>
+                                <input type="number" placeholder="0.00" step="0.01">
+                            </div>
+                        </div>
+                        
+                        <!-- Description -->
+                        <div class="form-group">
+                            <label class="form-label">Description</label>
+                            <div class="form-input-wrapper">
+                                <input type="text" placeholder="e.g., Groceries, Salary, Tuition Fee">
+                            </div>
+                        </div>
+                        
+                        <!-- Category & Date Row -->
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Category</label>
+                                <div class="form-input-wrapper">
+                                    <select>
+                                        <option>Select Category</option>
+                                        <option>Food & Dining</option>
+                                        <option>Transport</option>
+                                        <option>Books & Supplies</option>
+                                        <option>Entertainment</option>
+                                        <option>Education</option>
+                                        <option>Shopping</option>
+                                        <option>Health & Fitness</option>
+                                        <option>Utilities</option>
+                                        <option>Gifts</option>
+                                        <option>Other</option>
+                                    </select>
+                                    <i class="icon" data-lucide="chevron-down"></i>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Date</label>
+                                <div class="date-picker form-input-wrapper">
+                                    <input type="date" value="2024-08-21">
+                                    <i class="icon" data-lucide="calendar"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Notes -->
+                        <div class="form-group">
+                            <label class="form-label">Notes (Optional)</label>
+                            <div class="form-input-wrapper">
+                                <textarea class="form-textarea" placeholder="Add any additional details about this transaction..."></textarea>
+                            </div>
+                            <p class="form-hint">Max 200 characters</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Form Actions -->
+                    <div class="form-actions">
+                        <button class="btn-primary btn-lg">
+                            <i class="icon" data-lucide="save"></i>
+                            Save Transaction
+                        </button>
+                        <button class="btn-secondary btn-lg">
+                            <i class="icon" data-lucide="x"></i>
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Sidebar: Quick Actions & Recurring -->
+                <div class="form-sidebar">
+                    <!-- Quick Actions -->
+                    <div class="quick-actions">
+                        <div class="quick-actions-header">
+                            <h3>Quick Actions</h3>
+                        </div>
+                        <div class="quick-actions-list">
+                            <button class="quick-action-item">
+                                <i class="icon" data-lucide="repeat"></i>
+                                <span>Repeat Last Transaction</span>
+                                <span class="shortcut">Ctrl+R</span>
+                            </button>
+                            <button class="quick-action-item">
+                                <i class="icon" data-lucide="copy"></i>
+                                <span>Duplicate Transaction</span>
+                                <span class="shortcut">Ctrl+D</span>
+                            </button>
+                            <button class="quick-action-item">
+                                <i class="icon" data-lucide="trash-2"></i>
+                                <span>Delete Transaction</span>
+                                <span class="shortcut">Ctrl+Del</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Recurring Transaction -->
+                    <div class="recurring-section">
+                        <div class="recurring-header">
+                            <h3>Make Recurring</h3>
+                            <div class="recurring-toggle" id="recurringToggle"></div>
+                        </div>
+                        <div class="recurring-options" id="recurringOptions">
+                            <div class="form-group">
+                                <label class="form-label">Frequency</label>
+                                <div class="recurring-frequency">
+                                    <button class="recurring-frequency-btn active">Daily</button>
+                                    <button class="recurring-frequency-btn">Weekly</button>
+                                    <button class="recurring-frequency-btn">Monthly</button>
+                                    <button class="recurring-frequency-btn">Yearly</button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">End Date</label>
+                                <div class="recurring-end">
+                                    <div class="form-input-wrapper">
+                                        <select>
+                                            <option>Never</option>
+                                            <option>After occurrences</option>
+                                            <option>On date</option>
+                                        </select>
+                                        <i class="icon" data-lucide="chevron-down"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Initialize Lucide icons -->
+    <script>
+        lucide.createIcons();
+    </script>
+    
+    <!-- Category chip selection -->
+    <script>
+        document.querySelectorAll('.category-chip').forEach(chip => {
+            chip.addEventListener('click', function() {
+                document.querySelectorAll('.category-chip').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+    
+    <!-- Transaction type toggle -->
+    <script>
+        document.querySelectorAll('.type-toggle-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.type-toggle-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+    
+    <!-- Recurring toggle -->
+    <script>
+        const recurringToggle = document.getElementById('recurringToggle');
+        const recurringOptions = document.getElementById('recurringOptions');
+        
+        recurringToggle.addEventListener('click', function() {
+            this.classList.toggle('active');
+            recurringOptions.classList.toggle('active');
+        });
+    </script>
+    
+    <!-- Recurring frequency selection -->
+    <script>
+        document.querySelectorAll('.recurring-frequency-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.recurring-frequency-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+    
+    <!-- Quick add functionality -->
+    <script>
+        const quickAddBtn = document.querySelector('.search-hero-action');
+        const descriptionInput = document.querySelector('.search-hero input');
+        const amountInput = document.querySelector('.amount-input input');
+        
+        quickAddBtn.addEventListener('click', function() {
+            if (descriptionInput.value.trim()) {
+                // In a real app, this would save the transaction
+                alert('Transaction added: ' + descriptionInput.value);
+                descriptionInput.value = '';
+                amountInput.focus();
+            }
+        });
+        
+        descriptionInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                quickAddBtn.click();
+            }
+        });
+    </script>
+</body>
+</html>
